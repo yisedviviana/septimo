@@ -1,305 +1,536 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Detectives Digitales</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=JetBrains+Mono:wght@500&family=Nunito:wght@400;700&display=swap">
+<title>Tablero Alvernia grado primero</title>
+<meta name="claude:search" content="Tablero interactivo en español con resultados agregados de lectura y escritura inicial de 30 estudiantes de grado primero de una institución educativa de Medellín. Muestra barras horizontales apiladas al 100 % de diez indicadores, comparaciones con prueba exacta de Fisher y V de Cramér, decisiones pedagógicas y nota metodológica. Es un dashboard académico de la Unidad 3 de análisis de datos educativos.">
+<meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* Layout: encabezado con ruta de misiones, un panel de trabajo a la vez, pie con notas para el docente.
-   Palette: tinta azul, verde petróleo como acento, semáforo propio para acierto / alerta / error. */
-:root{
-  --bg:#EBF0F4;--surface:#FFFFFF;--ink:#12263F;--muted:#4C5E73;--line:#CBD5DF;
-  --accent:#0B7A75;--accent-ink:#FFFFFF;--accent-soft:#D5ECEA;
-  --ok:#1B7F4B;--ok-bg:#DDF2E6;--bad:#B3372F;--bad-bg:#F8E1DF;--warn:#8F520A;--warn-bg:#FBEBD0;
-  --focus:#1F5FBF;
-  --f-display:'Bricolage Grotesque',system-ui,sans-serif;
-  --f-body:'Nunito',system-ui,sans-serif;
-  --f-mono:'JetBrains Mono',ui-monospace,monospace;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#0E1824;--surface:#16273A;--ink:#E6EEF6;--muted:#A3B4C6;--line:#2C4158;
-    --accent:#3CC2B8;--accent-ink:#0E1824;--accent-soft:#143A3E;
-    --ok:#5BD08D;--ok-bg:#153A29;--bad:#FF8F86;--bad-bg:#3F1D1B;--warn:#F2B35E;--warn-bg:#3D2C10;
-    --focus:#7FB0FF;color-scheme:dark}
-}
-:root[data-theme="dark"]{
-  --bg:#0E1824;--surface:#16273A;--ink:#E6EEF6;--muted:#A3B4C6;--line:#2C4158;
-  --accent:#3CC2B8;--accent-ink:#0E1824;--accent-soft:#143A3E;
-  --ok:#5BD08D;--ok-bg:#153A29;--bad:#FF8F86;--bad-bg:#3F1D1B;--warn:#F2B35E;--warn-bg:#3D2C10;
-  --focus:#7FB0FF;color-scheme:dark}
+/* Layout: cabecera con pestañas, fila de indicadores, luego secciones apiladas en una columna de 1080px.
+   Cada gráfico es una lista de barras horizontales al 100 % con etiqueta a la izquierda (arriba en móvil). */
+:root {
+  --bg: #f4f6f7;
+  --surface: #ffffff;
+  --ink: #14212b;
+  --ink-soft: #3d4d59;
+  --muted: #5b6a76;
+  --line: #d8e0e5;
+  --track: #e6ebee;
+  --focus: #14212b;
+  --tab-on-bg: #14212b;
+  --tab-on-fg: #ffffff;
+  --note-bg: #eaf1f5;
+  --warn-bg: #fff3dc;
+  --warn-ink: #5c3d00;
 
-*{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.55;padding-inline:16px;padding-block:20px 40px}
-.wrap{max-width:860px;margin-inline:auto;display:flex;flex-direction:column;gap:20px}
-h1,h2,h3{font-family:var(--f-display);line-height:1.15;margin:0;text-wrap:balance}
-h1{font-size:clamp(1.9rem,6vw,2.7rem);font-weight:800;letter-spacing:-.01em}
-h2{font-size:clamp(1.4rem,4.5vw,1.9rem);font-weight:800}
-h3{font-size:1.1rem;font-weight:600}
-p{margin:0}
-.eyebrow{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
-.top{display:flex;flex-direction:column;gap:14px}
-#nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-#nav button{flex:0 0 auto;min-width:0}
-.pill{font:700 .9rem var(--f-body);border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap}
-.pill[aria-current="step"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
-.pill.done:not([aria-current="step"]){border-color:var(--ok);color:var(--ok)}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px 20px;display:flex;flex-direction:column;gap:18px;min-width:0}
-.lead{color:var(--muted)}
-button{font-family:inherit}
-:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.btn{font:700 1rem var(--f-body);background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:12px 20px;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
-.btn:disabled{opacity:.5;cursor:default}
-.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.row.between{justify-content:space-between}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;padding:0;margin:0;list-style:none}
-.steps li{border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.steps strong{font-family:var(--f-display)}
-.steps span{color:var(--muted);font-size:.95rem}
-label{font-weight:700;display:block;margin-bottom:6px}
-input[type=text],input[type=password],textarea{width:100%;font:500 1.05rem var(--f-mono);color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:12px}
-textarea{font-family:var(--f-body);font-weight:400;min-height:90px;resize:vertical}
-.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-.meter{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.meter i{height:12px;border-radius:4px;background:var(--line)}
-.meter.low i.on{background:var(--bad)}.meter.mid i.on{background:var(--warn)}.meter.high i.on{background:var(--ok)}
-.checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
-.checks li{display:flex;gap:10px;align-items:baseline;color:var(--muted)}
-.checks li b{font-family:var(--f-mono);width:1.4em;flex:none}
-.checks li.yes{color:var(--ink)}.checks li.yes b{color:var(--ok)}
-.tip{background:var(--accent-soft);border-radius:10px;padding:12px 14px;font-size:.98rem}
-.chat{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.chat .meta{font:500 .82rem var(--f-mono);color:var(--muted);overflow-wrap:anywhere}
-.chat .msg{background:var(--bg);border-radius:10px;padding:12px;overflow-wrap:anywhere}
-.chat .msg u{font-family:var(--f-mono);font-size:.92em}
-.choices{display:flex;gap:10px;flex-wrap:wrap}
-.choices.col{flex-direction:column}
-.choice{font:700 .98rem var(--f-body);text-align:left;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
-.choice:hover:not(:disabled){border-color:var(--accent)}
-.choice:disabled{cursor:default}
-.choice.pick-ok{background:var(--ok-bg);border-color:var(--ok)}
-.choice.pick-bad{background:var(--bad-bg);border-color:var(--bad)}
-.choice.was-ok{border-color:var(--ok)}
-.fb{border-radius:10px;padding:12px 14px;font-size:.98rem}
-.fb.ok{background:var(--ok-bg)}.fb.bad{background:var(--bad-bg)}
-.fb strong{display:block;margin-bottom:2px}
-.scoreline{font:700 .95rem var(--f-body);color:var(--muted)}
-.cert{border:3px double var(--accent);border-radius:14px;padding:26px 20px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
-.cert .big{font:800 clamp(2.2rem,9vw,3.4rem) var(--f-display);color:var(--accent)}
-.cert .nm{font:800 1.6rem var(--f-display);overflow-wrap:anywhere}
-.cert .pl{font-style:italic;max-width:46ch;overflow-wrap:anywhere}
-.bars{display:grid;gap:8px;width:100%;max-width:420px;text-align:left}
-.bars div{display:grid;grid-template-columns:7.5em 1fr 3em;gap:10px;align-items:center;font-size:.92rem}
-.bars span.t{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
-.bars span.t i{display:block;height:100%;background:var(--accent)}
-details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
-summary{cursor:pointer;font-weight:700}
-details ul{margin:10px 0 0;padding-left:20px}
-@media (prefers-reduced-motion:no-preference){.meter i{transition:background .2s}.bars span.t i{transition:width .4s}}
+  /* Okabe-Ito, accesible para daltonismo. Se usan igual en ambos temas. */
+  --hi: #0072b2;   --hi-ink: #ffffff;
+  --mid: #e69f00;  --mid-ink: #1a1a1a;
+  --lo: #c35500;   --lo-ink: #ffffff;
+  --sky: #56b4e9;  --sky-ink: #1a1a1a;
+  --sun: #efc94c;  --sun-ink: #1a1a1a;
+  /* Neutros para el resultado no significativo */
+  --n1: #4f77a8;   --n1-ink: #ffffff;
+  --n2: #b8c4d0;   --n2-ink: #1a1a1a;
+  --n3: #6b7783;   --n3-ink: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11181d; --surface: #18222a; --ink: #e8eef2; --ink-soft: #c3cfd7; --muted: #94a3ae;
+    --line: #2a3843; --track: #23303a; --focus: #e8eef2; --tab-on-bg: #e8eef2; --tab-on-fg: #11181d;
+    --note-bg: #1b2a34; --warn-bg: #3a2c10; --warn-ink: #f4d9a0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11181d; --surface: #18222a; --ink: #e8eef2; --ink-soft: #c3cfd7; --muted: #94a3ae;
+  --line: #2a3843; --track: #23303a; --focus: #e8eef2; --tab-on-bg: #e8eef2; --tab-on-fg: #11181d;
+  --note-bg: #1b2a34; --warn-bg: #3a2c10; --warn-ink: #f4d9a0;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  font-variant-numeric: tabular-nums;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.25; text-wrap: balance; }
+p { margin: 0; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+
+/* Cabecera */
+.head { display: flex; flex-direction: column; gap: 14px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+h1 { font-size: clamp(24px, 4.2vw, 34px); letter-spacing: -.01em; }
+.sub { color: var(--ink-soft); max-width: 68ch; }
+.flag { align-self: flex-start; background: var(--warn-bg); color: var(--warn-ink); font-size: 13px; padding: 5px 10px; border-radius: 6px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.tab { background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--ink-soft); }
+.tab:hover { border-color: var(--ink-soft); }
+.tab[aria-pressed="true"] { background: var(--tab-on-bg); color: var(--tab-on-fg); border-color: var(--tab-on-bg); }
+
+/* KPI */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.kpi .k { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.kpi .v { font-size: 30px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; }
+.kpi .d { font-size: 13px; color: var(--ink-soft); }
+.mini { display: flex; gap: 2px; height: 6px; margin-top: 6px; background: var(--track); border-radius: 3px; overflow: hidden; }
+.mini i { display: block; height: 100%; }
+
+/* Secciones */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px clamp(14px, 3vw, 26px); display: flex; flex-direction: column; gap: 18px; }
+.panel h2 { font-size: clamp(18px, 2.6vw, 22px); }
+.panel .lead { color: var(--ink-soft); max-width: 72ch; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.tools .lab { font-size: 13px; color: var(--muted); font-weight: 600; }
+.seg-ctl { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg-ctl button { background: transparent; border: 0; padding: 6px 12px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.seg-ctl button + button { border-left: 1px solid var(--line); }
+.seg-ctl button[aria-pressed="true"] { background: var(--tab-on-bg); color: var(--tab-on-fg); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-soft); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block; flex: none; }
+
+/* Barras */
+.chart { display: flex; flex-direction: column; gap: 10px; }
+.row { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 4px 16px; align-items: center; }
+.rl { font-size: 14px; font-weight: 500; line-height: 1.3; }
+.rl small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+.bar { display: flex; gap: 2px; height: 34px; background: var(--track); border-left: 2px solid var(--ink-soft); border-radius: 0 4px 4px 0; overflow: hidden; }
+.seg { flex-basis: 0; min-width: 0; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; cursor: default; }
+.seg:hover, .seg:focus-visible { filter: brightness(1.08) saturate(1.1); outline-offset: -3px; }
+.seg .n { font-weight: 500; }
+.c-hi { background: var(--hi); color: var(--hi-ink); }
+.c-mid { background: var(--mid); color: var(--mid-ink); }
+.c-lo { background: var(--lo); color: var(--lo-ink); }
+.c-sky { background: var(--sky); color: var(--sky-ink); }
+.c-sun { background: var(--sun); color: var(--sun-ink); }
+.c-n1 { background: var(--n1); color: var(--n1-ink); }
+.c-n2 { background: var(--n2); color: var(--n2-ink); }
+.c-n3 { background: var(--n3); color: var(--n3-ink); }
+.axis { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 0 16px; margin-top: -2px; }
+.ticks { position: relative; height: 20px; border-top: 1px solid var(--line); margin-left: 2px; }
+.ticks span { position: absolute; top: 3px; font-size: 11px; color: var(--muted); transform: translateX(-50%); white-space: nowrap; }
+.ticks span:first-child { transform: none; }
+.ticks span:last-child { transform: translateX(-100%); }
+.ticks b { position: absolute; top: 0; width: 1px; height: 4px; background: var(--muted); }
+.read { background: var(--note-bg); border-radius: 8px; padding: 10px 14px; font-size: 14px; color: var(--ink-soft); }
+.read strong { color: var(--ink); }
+.sep { height: 1px; background: var(--line); border: 0; margin: 4px 0; }
+.cap { font-size: 12.5px; color: var(--muted); }
+
+/* Comparaciones */
+.cmp { border: 1px solid var(--line); border-radius: 10px; padding: 16px clamp(12px, 2.4vw, 20px); display: flex; flex-direction: column; gap: 14px; }
+.cmp h3 { font-size: 17px; }
+.cmp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.cmp-grid .row, .cmp-grid .axis { grid-template-columns: 150px minmax(0, 1fr); }
+.cmp-grid .bar { height: 40px; }
+.sub-h { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.badge { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-soft); }
+.badge.sig { background: var(--hi); color: var(--hi-ink); border-color: var(--hi); }
+.badge.ns { background: var(--n3); color: var(--n3-ink); border-color: var(--n3); }
+.cmp.neutral { border-style: dashed; }
+
+/* Tabla de pruebas y datos */
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; white-space: nowrap; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+details summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--ink-soft); }
+details[open] summary { margin-bottom: 10px; }
+
+/* Decisiones y límites */
+.cards3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.card { border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.card h3 { font-size: 16px; }
+.card p { font-size: 14px; color: var(--ink-soft); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+ul.plain { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--ink-soft); }
+.foot { font-size: 12.5px; color: var(--muted); max-width: 90ch; }
+
+/* Tooltip */
+#tip { position: fixed; z-index: 50; pointer-events: none; background: var(--ink); color: var(--bg); padding: 8px 11px; border-radius: 8px; font-size: 13px; line-height: 1.4; max-width: 280px; box-shadow: 0 6px 20px rgba(0,0,0,.25); opacity: 0; transition: opacity .08s; }
+#tip.on { opacity: 1; }
+#tip b { display: block; }
+#tip .st { display: block; margin-top: 4px; opacity: .85; font-size: 12px; }
+
+[hidden] { display: none !important; }
+
+@media (max-width: 760px) {
+  .row, .axis, .cmp-grid .row, .cmp-grid .axis { grid-template-columns: minmax(0, 1fr); }
+  .axis > :first-child { display: none; }
+  .cmp-grid { grid-template-columns: minmax(0, 1fr); }
+  .seg .n { display: none; }
+  .seg-ctl { display: flex; flex-wrap: wrap; gap: 6px; border: 0; border-radius: 0; overflow: visible; }
+  .seg-ctl button, .seg-ctl button + button { border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
+  .seg-ctl button[aria-pressed="true"] { border-color: var(--tab-on-bg); }
+  .rl { margin-top: 6px; }
+  .bar { height: 32px; }
+  .cmp-grid .bar { height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { #tip { transition: none; } }
 </style>
 
 <div class="wrap">
-  <header class="top">
-    <div>
-      <div class="eyebrow">Tecnología e Informática · 2026</div>
-      <h1>Detectives Digitales</h1>
-    </div>
-    <nav id="nav" aria-label="Misiones"></nav>
+  <header class="head">
+    <div class="eyebrow">I.E. Alvernia · Grado primero · n = 30 estudiantes</div>
+    <h1>Lectura y escritura inicial con apoyos visuales</h1>
+    <p class="sub">Resultados de la Unidad 3 de análisis de datos educativos. El tablero muestra solo cifras agregadas de las 30 niñas del grupo; no contiene registros individuales.</p>
+    <p class="flag">Ejercicio académico. La base incluye registros simulados que se distinguen de las evidencias reales.</p>
+    <nav class="tabs" aria-label="Vistas del tablero">
+      <button class="tab" data-view="completa" aria-pressed="true">Vista completa</button>
+      <button class="tab" data-view="perfil" aria-pressed="false">Perfil de desempeños</button>
+      <button class="tab" data-view="comparaciones" aria-pressed="false">Comparaciones</button>
+      <button class="tab" data-view="decisiones" aria-pressed="false">Decisiones y límites</button>
+    </nav>
   </header>
-  <main id="stage" class="panel"></main>
-  <details>
-    <summary>Notas para el docente</summary>
-    <ul>
-      <li>Duración sugerida: 45 a 55 minutos, en parejas o de forma individual.</li>
-      <li>Propósito: que los estudiantes reconozcan riesgos comunes en internet y apliquen criterios para protegerse y cuidar a otros.</li>
-      <li>La página no guarda datos ni envía nada. Los resultados y el certificado quedan solo en la pantalla del estudiante, por eso conviene pedirles una captura o que se lo muestren.</li>
-      <li>Cierre sugerido: conversación en plenaria sobre la misión que más les costó y qué harían distinto en un caso real.</li>
-    </ul>
-  </details>
+
+  <section class="kpis" id="kpis" aria-label="Indicadores clave" data-views="completa perfil"></section>
+
+  <section class="panel" id="perfil" data-views="completa perfil" aria-labelledby="t-perfil">
+    <h2 id="t-perfil">Más de la mitad del curso consolida las tareas con referente visual o sonido inicial; 7 de cada 10 aún no estabilizan la relación letra-sonido</h2>
+    <p class="lead">Cada barra reúne a las 30 niñas y suma 100 %. Pase el cursor o toque un tramo para ver el nivel exacto y el número de niñas.</p>
+    <div class="tools">
+      <span class="lab">Ordenar por</span>
+      <div class="seg-ctl" role="group" aria-label="Orden de los indicadores">
+        <button id="ord-hi" aria-pressed="true">Mayor consolidación</button>
+        <button id="ord-lo" aria-pressed="false">Mayor brecha inicial</button>
+      </div>
+    </div>
+    <div class="legend" aria-hidden="true">
+      <span><i class="sw" style="background:var(--hi)"></i>Nivel consolidado</span>
+      <span><i class="sw" style="background:var(--mid)"></i>Nivel intermedio</span>
+      <span><i class="sw" style="background:var(--lo)"></i>Nivel inicial</span>
+    </div>
+    <div>
+      <h3 class="sub-h">A. Nueve indicadores de tres niveles</h3>
+      <div class="chart" id="chartA"></div>
+      <div class="axis"><span></span><div class="ticks" id="ticksA"></div></div>
+    </div>
+    <div>
+      <h3 class="sub-h">B. Conceptualización de la escritura: casi la mitad (46,7 %) está en transición silábica</h3>
+      <div class="legend" aria-hidden="true" style="margin-bottom:10px">
+        <span><i class="sw" style="background:var(--hi)"></i>Alfabético</span>
+        <span><i class="sw" style="background:var(--sky)"></i>Silábico-alfabético</span>
+        <span><i class="sw" style="background:var(--sun)"></i>Silábico</span>
+        <span><i class="sw" style="background:var(--lo)"></i>Presilábico</span>
+      </div>
+      <div class="chart" id="chartB"></div>
+      <div class="axis"><span></span><div class="ticks" id="ticksB"></div></div>
+    </div>
+    <p class="read"><strong>Lectura sencilla.</strong> Las tareas con apoyo de imagen o sonido inicial superan el 53 % en nivel consolidado. Cuando se pide distinguir grafías, sostener la correspondencia grafema-fonema o leer sílabas, la mayoría del curso sigue en niveles intermedios o iniciales.</p>
+    <details>
+      <summary>Ver tabla de datos agregados</summary>
+      <div class="tbl"><table id="tblPerfil"></table></div>
+    </details>
+  </section>
+
+  <section class="panel" id="comparaciones" data-views="completa comparaciones" aria-labelledby="t-cmp">
+    <h2 id="t-cmp">Las asociaciones fuertes aparecen entre habilidades y con el acompañamiento familiar; la edad no marca diferencia</h2>
+    <p class="lead">Cada barra suma 100 % de su fila. Las pruebas indican asociación, no causa. Los tooltips incluyen el valor p de Fisher y la V de Cramér.</p>
+    <div class="tools">
+      <span class="lab">Mostrar</span>
+      <div class="seg-ctl" role="group" aria-label="Filtro de comparaciones" id="cmpFilter">
+        <button data-f="todas" aria-pressed="true">Todas</button>
+        <button data-f="habilidades" aria-pressed="false">Entre habilidades</button>
+        <button data-f="familia" aria-pressed="false">Acompañamiento familiar</button>
+        <button data-f="edad" aria-pressed="false">Edad</button>
+      </div>
+    </div>
+    <div id="cmpList" style="display:flex;flex-direction:column;gap:16px"></div>
+    <details>
+      <summary>Resumen de las seis pruebas estadísticas</summary>
+      <div class="tbl"><table id="tblTests"></table></div>
+      <p class="cap" style="margin-top:8px">Prueba exacta de Fisher, porque con n = 30 hay celdas con frecuencia esperada menor a 5. V de Cramér: cerca de 0,10 débil, 0,30 moderada, 0,50 o más fuerte.</p>
+    </details>
+  </section>
+
+  <section class="panel" id="decisiones" data-views="completa decisiones" aria-labelledby="t-dec">
+    <h2 id="t-dec">Tres decisiones para el aula y la coordinación</h2>
+    <div class="cards3">
+      <article class="card">
+        <h3>1. Agrupamientos flexibles por etapa</h3>
+        <p>Organizar bloques semanales de lengua castellana en tres niveles de mediación: discriminación de grafías y conciencia fonológica para las 8 a 9 niñas en etapa presilábica o inicial; estabilización grafema-fonema y sílabas directas para el grupo en construcción; lectura comprensiva y escritura autónoma de oraciones para el grupo alfabético.</p>
+      </article>
+      <article class="card">
+        <h3>2. Retiro progresivo del apoyo visual</h3>
+        <p>Mantener tarjetas, láminas e imágenes para introducir cada consonante, y planear el paso al reconocimiento sin imagen asociada y en palabras nuevas, para reducir la dependencia del referente visual y la confusión entre grafías.</p>
+      </article>
+      <article class="card">
+        <h3>3. Acompañamiento familiar sin barrera lectora</h3>
+        <p>Cambiar tareas escritas complejas por apoyos breves: audios cortos con los fonemas trabajados, juegos orales con el sonido inicial y fichas ilustradas guiadas, para que cualquier acudiente pueda acompañar.</p>
+      </article>
+    </div>
+    <div class="two">
+      <div class="card">
+        <h3>Qué muestran los datos</h3>
+        <ul class="plain">
+          <li>El curso no avanza de forma homogénea: 8 niñas (26,7 %) están en el nivel más alto de los diez indicadores, 17 (56,7 %) en transición y 5 (16,7 %) en el nivel inicial.</li>
+          <li>Quien domina la correspondencia letra-sonido es quien lee sílabas con precisión (8 de 9).</li>
+          <li>El acompañamiento familiar alto se asocia con mayor avance. Las 8 niñas en nivel alfabético están en ese grupo.</li>
+          <li>Tener 6 o 7 años no cambia el reconocimiento ni la correspondencia letra-sonido.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Qué no muestran los datos</h3>
+        <ul class="plain">
+          <li>No demuestran que los apoyos visuales causaron los avances: no hay grupo de comparación ni evaluación previa y posterior.</li>
+          <li>El acompañamiento familiar no es la única explicación posible de las dificultades.</li>
+          <li>No se generalizan a otros cursos: es un solo grupo de 30 niñas.</li>
+          <li>No sirven para clasificar de forma fija a las niñas ni para juzgar a las familias.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" id="nota">
+      <h3>Nota metodológica</h3>
+      <ul class="plain">
+        <li><strong>Datos.</strong> Estudio cuantitativo, descriptivo, no experimental y retrospectivo, con 30 registros de evidencias escolares (códigos E01 a E30) y 16 columnas. Incluye registros simulados con fines académicos.</li>
+        <li><strong>Escala de medición.</strong> Los diez indicadores son categóricos ordinales, por eso se usan frecuencias y porcentajes, no promedios. La media y la desviación estándar se calculan solo para la edad (6,70 años; DE = 0,47).</li>
+        <li><strong>Depuración.</strong> Sin celdas vacías ni duplicados. Cuatro registros (13,3 %) sin estrato se excluyen solo de los cálculos de estrato. Medio, bajo y sin acompañamiento se agruparon (n = 14) frente a alto (n = 16). Las categorías con uno a tres casos solo se describen.</li>
+        <li><strong>Privacidad.</strong> Al cruzar edad, país, estrato y composición familiar, 11 de 30 perfiles (36,7 %) son únicos en el curso. Por eso el tablero incrusta solo tablas agregadas, evita cruces con subgrupos de uno a tres casos y no incluye registros individuales (Ley 1581 de 2012).</li>
+        <li><strong>Pruebas.</strong> Tablas cruzadas, prueba exacta de Fisher, chi-cuadrado y V de Cramér.</li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="foot">Fuente: Base de Datos_Grado_Primero_I.E. Alvernia.xlsx, hoja Matriz de Datos (n = 30). Cifras agregadas; los porcentajes se calculan en este tablero a partir de los totales. Autoras y autores: Yised Viviana Giraldo Gómez, María Alejandra Osorio Castaño, Milton Sarmiento Isaza y Walter Eduardo Salazar Vargas.</p>
 </div>
+<div id="tip" role="tooltip"></div>
 
 <script>
-const STEPS=['Inicio','1 · Contraseña','2 · Mensajes','3 · Mis datos','4 · Casos','Certificado'];
-const S={step:0,m1:0,m2:{},m3:{},m4:{}};
-const COMMON=['123456','contraseña','contrasena','password','qwerty','abc123','colombia','medellin','111111','admin','12345','clave'];
+(function () {
+  "use strict";
+  var N = 30;
+  var pct = function (n, d) { return n / d * 100; };
+  var fmt = function (x) { return x.toFixed(1).replace(".", ",") + " %"; };
+  var fmtN = function (x) { return String(x).replace(".", ","); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
 
-const MSGS=[
- {via:'WhatsApp',from:'+57 3•• ••• 4471 (número desconocido)',text:'¡Felicidades! Ganaste 500 diamantes gratis. Entra a <u>bit.ly/diamantes-ya</u> y escribe tu usuario y contraseña para reclamarlos.',safe:false,why:'Te ofrece un premio que no pediste, usa un enlace acortado y te pide la contraseña. Nadie legítimo la pide.'},
- {via:'Google Classroom',from:'Profe de Tecnología (tu clase)',text:'Hola grupo, recuerden entregar la guía de hoy en Classroom antes del viernes.',safe:true,why:'Viene de la plataforma de tu clase, de una persona conocida, y no pide datos personales ni te manda a otro enlace.'},
- {via:'Correo',from:'soporte@cuentas-verificar-ya.com',text:'URGENTE: tu cuenta será eliminada en 2 horas. Haz clic aquí para verificarla: <u>cuentas-verificar-ya.com/entrar</u>',safe:false,why:'Mete afán, el remitente tiene un dominio raro y el enlace te lleva a una página que no es la oficial. Es phishing.'},
- {via:'Mensaje de texto',from:'Mamá (contacto guardado)',text:'Mijo, ya salí del trabajo. Paso por ti a las 5.',safe:true,why:'Es un contacto que conoces, el mensaje es normal en su forma de hablar y no trae enlaces ni pide nada raro.'},
- {via:'Instagram',from:'Un compañero de tu curso',text:'oye mira este video tuyo jajaja 😱 <u>videos-tuyos.xyz/ver</u>',safe:false,why:'Despierta tu curiosidad y trae un enlace extraño. Puede ser su cuenta hackeada. Antes de abrirlo, pregúntale por otro medio o en persona.'},
- {via:'Chat de un videojuego',from:'AdminJuego_Oficial',text:'Soy del soporte del juego. Te llegó un código por SMS, mándamelo para arreglar tu cuenta.',safe:false,why:'Los códigos de verificación son personales. Ningún soporte real te los pide, y quien los tenga puede entrar a tu cuenta.'}
-];
-const DATA=[
- {t:'Mi videojuego o canción favorita',a:0,why:'Es un gusto personal que no te identifica ni te pone en riesgo.'},
- {t:'Mi dibujo terminado de la clase de artística',a:0,why:'Puedes mostrar tu trabajo. Revisa que no incluya datos como tu dirección o tu cara si no quieres.'},
- {t:'Mi número de celular',a:1,why:'Solo debe tenerlo la familia y amigos que conoces en persona. En un perfil público lo puede ver cualquiera.'},
- {t:'Una foto con mi uniforme y el nombre de mi colegio',a:1,why:'Dice dónde estudias y a qué hora puedes estar ahí. Mejor solo con personas de confianza.'},
- {t:'Mi ubicación en tiempo real',a:1,why:'Es útil con tu familia para saber que llegaste bien, pero no con desconocidos ni en historias públicas.'},
- {t:'La contraseña de mi cuenta',a:2,why:'Es tu llave. Ni a tus mejores amigos: si la comparten, ya no es solo tuya.'},
- {t:'El código de verificación que llega por SMS',a:2,why:'Sirve para entrar a tu cuenta. Quien te lo pida, aunque parezca soporte, quiere robártela.'},
- {t:'Foto de mi tarjeta de identidad',a:2,why:'Con ese documento pueden hacerse pasar por ti. No se envía por chat ni redes.'}
-];
-const BINS=['Puedo publicarlo','Solo con gente de confianza','Nunca lo comparto'];
-const CASES=[
- {q:'En el grupo de WhatsApp del curso alguien envía un meme que se burla de un compañero. ¿Qué haces?',o:[
-   ['Lo reenvío, es solo un chiste.',0,'Reenviarlo hace que más gente lo vea y le haga daño al compañero. Eso también es ciberacoso.'],
-   ['No lo reenvío, le escribo al compañero para apoyarlo y aviso a un profe o adulto de confianza.',1,'Cortar la cadena y acompañar a quien está afectado es lo que más ayuda.'],
-   ['Respondo con un meme peor para defenderlo.',0,'Responder con burlas hace crecer el problema. Es mejor reportar y apoyar.']]},
- {q:'En un juego en línea, alguien que no conoces te pide una foto tuya y te dice que no le cuentes a nadie. ¿Qué haces?',o:[
-   ['Se la envío, parece buena gente.',0,'Pedir secretos es una señal de alerta. No puedes saber quién está detrás de la pantalla.'],
-   ['Lo bloqueo, lo reporto en el juego y le cuento a un adulto de confianza.',1,'Bloquear, reportar y contar es el camino seguro. Tú no hiciste nada malo.'],
-   ['Le pregunto quién es para decidir si confío.',0,'Cualquiera puede mentir sobre quién es. Es mejor cortar la conversación.']]},
- {q:'Un compañero dejó su sesión abierta en el computador de la sala de informática y se fue al descanso. ¿Qué haces?',o:[
-   ['Escribo algo gracioso en su nombre.',0,'Suplantar a alguien puede meterlo en problemas y es una falta de respeto.'],
-   ['Cierro su sesión y le aviso después.',1,'Cerrar la sesión protege su información sin tocar nada suyo.'],
-   ['Miro sus mensajes solo un momento.',0,'Sus mensajes son privados. Mirarlos es invadir su intimidad.']]}
-];
-
-const $=s=>document.querySelector(s);
-const cnt=o=>Object.keys(o).length;
-const pct1=()=>S.m1/6;
-const right=(list,ans,fn)=>list.reduce((n,x,i)=>n+(ans[i]!==undefined&&fn(x,ans[i])?1:0),0);
-const pct2=()=>right(MSGS,S.m2,(m,a)=>(a===1)===m.safe)/MSGS.length;
-const pct3=()=>right(DATA,S.m3,(d,a)=>a===d.a)/DATA.length;
-const pct4=()=>right(CASES,S.m4,(c,a)=>c.o[a][1]===1)/CASES.length;
-const done=[()=>true,()=>S.m1===6,()=>cnt(S.m2)===MSGS.length,()=>cnt(S.m3)===DATA.length,()=>cnt(S.m4)===CASES.length,()=>false];
-
-function nav(){
-  $('#nav').innerHTML=STEPS.map((n,i)=>`<button class="pill${i>0&&i<5&&done[i]()?' done':''}" data-go="${i}"${i===S.step?' aria-current="step"':''}>${i>0&&i<5&&done[i]()?'✓ ':''}${n}</button>`).join('');
-}
-function pager(){
-  return `<div class="row between"><button class="btn ghost" data-go="${S.step-1}"${S.step===0?' hidden':''}>Anterior</button><button class="btn" data-go="${S.step+1}">${S.step===4?'Ver mi certificado':'Siguiente misión'}</button></div>`;
-}
-function view(){
-  nav();
-  const st=$('#stage');
-  if(S.step===0){
-    st.innerHTML=`<h2>Tu equipo necesita detectives</h2>
-    <p class="lead">En internet hay mensajes falsos, claves débiles y datos que se riegan sin que nos demos cuenta. Cumple cuatro misiones, consigue puntos y recibe tu certificado de Agente de Ciudadanía Digital.</p>
-    <ol class="steps">
-      <li><strong>1 · Contraseña</strong><span>Crea una clave fuerte y compruébala en vivo.</span></li>
-      <li><strong>2 · Mensajes</strong><span>Detecta cuáles son seguros y cuáles son una trampa.</span></li>
-      <li><strong>3 · Mis datos</strong><span>Decide qué compartir, a quién y qué nunca.</span></li>
-      <li><strong>4 · Casos</strong><span>Elige qué hacer en situaciones reales.</span></li>
-    </ol>
-    <div class="row"><button class="btn" data-go="1">Empezar la misión 1</button></div>`;
-  }
-  if(S.step===1){
-    st.innerHTML=`<div><div class="eyebrow">Misión 1</div><h2>Crea una contraseña fuerte</h2></div>
-    <p class="lead">Escribe una contraseña de práctica y mira cuántas condiciones cumple. Llega a las 6 para completar la misión.</p>
-    <div class="tip"><strong>Importante:</strong> no uses una contraseña que ya tengas en alguna cuenta. Esta es solo para practicar.</div>
-    <div class="fields">
-      <div><label for="apodo">Tu apodo (opcional)</label><input type="text" id="apodo" autocomplete="off" placeholder="Ej: Cami"></div>
-      <div><label for="clave">Contraseña de práctica</label><input type="password" id="clave" autocomplete="off" placeholder="Escríbela aquí"></div>
-    </div>
-    <label style="font-weight:400"><input type="checkbox" id="ver"> Mostrar lo que escribo</label>
-    <div id="meter" class="meter low" role="img" aria-label="Nivel de seguridad"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <p id="nivel" class="scoreline"></p>
-    <ul id="checks" class="checks"></ul>
-    <div class="tip">Una frase larga es más fácil de recordar y más difícil de adivinar. Ejemplo para inspirarte, no para copiar: <code>Tres-gatos-saltan-7-vallas!</code></div>
-    ${pager()}`;
-    upd1();
-  }
-  if(S.step===2){
-    st.innerHTML=`<div><div class="eyebrow">Misión 2</div><h2>¿Seguro o sospechoso?</h2></div>
-    <p class="lead">Lee cada mensaje y decide. Fíjate en quién escribe, qué pide y adónde te manda.</p>
-    ${MSGS.map((m,i)=>{const a=S.m2[i],has=a!==undefined,ok=has&&((a===1)===m.safe);
-      return `<div class="chat"><div class="meta">${m.via} · ${m.from}</div><div class="msg">${m.text}</div>
-      <div class="choices">${['Es sospechoso','Es seguro'].map((l,k)=>{const v=k===0?0:1;
-        let c='choice';if(has){if(v===a)c+=ok?' pick-ok':' pick-bad';else if((v===1)===m.safe)c+=' was-ok'}
-        return `<button class="${c}" data-act="m2" data-i="${i}" data-v="${v}"${has?' disabled':''}>${l}</button>`}).join('')}</div>
-      ${has?`<div class="fb ${ok?'ok':'bad'}"><strong>${ok?'¡Bien visto!':'Ojo con este'}</strong>${m.why}</div>`:''}</div>`}).join('')}
-    <p class="scoreline">Respondidos: ${cnt(S.m2)} de ${MSGS.length} · Aciertos: ${right(MSGS,S.m2,(m,a)=>(a===1)===m.safe)}</p>
-    ${pager()}`;
-  }
-  if(S.step===3){
-    st.innerHTML=`<div><div class="eyebrow">Misión 3</div><h2>Mis datos, mis reglas</h2></div>
-    <p class="lead">Para cada dato, elige dónde lo ubicas. Algunos se pueden publicar, otros solo con gente de confianza y otros no se comparten nunca.</p>
-    ${DATA.map((d,i)=>{const a=S.m3[i],has=a!==undefined,ok=has&&a===d.a;
-      return `<div class="chat"><h3>${d.t}</h3>
-      <div class="choices">${BINS.map((l,k)=>{let c='choice';if(has){if(k===a)c+=ok?' pick-ok':' pick-bad';else if(k===d.a)c+=' was-ok'}
-        return `<button class="${c}" data-act="m3" data-i="${i}" data-v="${k}"${has?' disabled':''}>${l}</button>`}).join('')}</div>
-      ${has?`<div class="fb ${ok?'ok':'bad'}"><strong>${ok?'Correcto':'Mejor así: '+BINS[d.a]}</strong>${d.why}</div>`:''}</div>`}).join('')}
-    <p class="scoreline">Clasificados: ${cnt(S.m3)} de ${DATA.length} · Aciertos: ${right(DATA,S.m3,(d,a)=>a===d.a)}</p>
-    ${pager()}`;
-  }
-  if(S.step===4){
-    st.innerHTML=`<div><div class="eyebrow">Misión 4</div><h2>¿Qué harías tú?</h2></div>
-    <p class="lead">Estas situaciones pasan de verdad. Elige la mejor decisión.</p>
-    ${CASES.map((c,i)=>{const a=S.m4[i],has=a!==undefined;
-      return `<div class="chat"><h3>${c.q}</h3>
-      <div class="choices col">${c.o.map((o,k)=>{let cl='choice';if(has){if(k===a)cl+=o[1]?' pick-ok':' pick-bad';else if(o[1])cl+=' was-ok'}
-        return `<button class="${cl}" data-act="m4" data-i="${i}" data-v="${k}"${has?' disabled':''}>${o[0]}</button>`}).join('')}</div>
-      ${has?`<div class="fb ${c.o[a][1]?'ok':'bad'}"><strong>${c.o[a][1]?'Buena decisión':'Piénsalo otra vez'}</strong>${c.o[a][2]}</div>`:''}</div>`}).join('')}
-    <p class="scoreline">Respondidos: ${cnt(S.m4)} de ${CASES.length}</p>
-    ${pager()}`;
-  }
-  if(S.step===5){
-    const rows=[['Contraseña',pct1()],['Mensajes',pct2()],['Mis datos',pct3()],['Casos',pct4()]];
-    const total=Math.round(rows.reduce((s,r)=>s+r[1],0)/4*100);
-    const fin=[1,2,3,4].filter(i=>done[i]()).length;
-    const rank=total>=85?'Detective digital experto':total>=60?'Agente en práctica':'Aprendiz de detective';
-    const msg=fin<4?`Completaste ${fin} de 4 misiones. Puedes volver a las que falten.`:'¡Completaste las cuatro misiones!';
-    st.innerHTML=`<div><div class="eyebrow">Resultado</div><h2>Tu certificado</h2></div>
-    <p class="lead">${msg}</p>
-    <div class="fields">
-      <div><label for="nombre">Tu nombre</label><input type="text" id="nombre" style="font-family:var(--f-body)" autocomplete="off" placeholder="Nombre y apellido"></div>
-      <div><label for="comp">Mi compromiso para cuidarme en internet</label><textarea id="comp" placeholder="Escribe una frase con lo que vas a hacer desde hoy"></textarea></div>
-    </div>
-    <div class="cert" id="cert">
-      <div class="eyebrow">Agente de Ciudadanía Digital · 2026</div>
-      <div class="nm" id="cNombre">Tu nombre aquí</div>
-      <div>obtuvo el rango de</div>
-      <div class="big">${rank}</div>
-      <div class="scoreline">${total} puntos de 100 · ${new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'})}</div>
-      <div class="bars">${rows.map(r=>`<div><span>${r[0]}</span><span class="t"><i style="width:${Math.round(r[1]*100)}%"></i></span><span>${Math.round(r[1]*100)}%</span></div>`).join('')}</div>
-      <p class="pl" id="cComp"></p>
-    </div>
-    <p class="lead">Toma una captura de pantalla de tu certificado y muéstrasela a tu profe.</p>
-    <div class="row between"><button class="btn ghost" data-go="4">Anterior</button><button class="btn ghost" data-act="reset">Reiniciar todo</button></div>`;
-    $('#nombre').addEventListener('input',e=>{$('#cNombre').textContent=e.target.value.trim()||'Tu nombre aquí'});
-    $('#comp').addEventListener('input',e=>{const v=e.target.value.trim();$('#cComp').textContent=v?'«'+v+'»':''});
-  }
-}
-
-function upd1(){
-  const v=$('#clave').value,lv=v.toLowerCase(),ap=$('#apodo').value.trim().toLowerCase();
-  const C=[
-    ['Tiene 10 caracteres o más',v.length>=10],
-    ['Tiene una letra mayúscula',/[A-ZÁÉÍÓÚÑ]/.test(v)],
-    ['Tiene una letra minúscula',/[a-záéíóúñ]/.test(v)],
-    ['Tiene un número',/\d/.test(v)],
-    ['Tiene un símbolo (! - _ # $ %)',/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ\s]/.test(v)],
-    ['No usa palabras comunes ni tu apodo',v.length>0&&!COMMON.some(w=>lv.includes(w))&&!(ap.length>=3&&lv.includes(ap))]
+  /* Tablas agregadas (n = 30). Orden de niveles: consolidado, intermedio, inicial. */
+  var IND = [
+    { name: "Asociación entre letras e imágenes", cats: [["Pertinente", 17], ["Parcial", 6], ["Limitada", 7]] },
+    { name: "Formación de sílabas", cats: [["Autónoma", 16], ["Con apoyo", 7], ["Incipiente", 7]] },
+    { name: "Identificación del sonido inicial", cats: [["Precisa", 16], ["Parcial", 6], ["Incipiente", 8]] },
+    { name: "Reconocimiento de consonantes", cats: [["Consolidado", 13], ["Parcial", 9], ["Incipiente", 8]] },
+    { name: "Identificación de sonidos consonánticos", cats: [["Precisa", 10], ["Parcial", 10], ["Incipiente", 10]] },
+    { name: "Escritura de palabras", cats: [["Convencional", 9], ["Parcialmente convencional", 12], ["No convencional", 9]] },
+    { name: "Correspondencia grafema-fonema", cats: [["Estable", 9], ["En construcción", 12], ["No consolidada", 9]] },
+    { name: "Lectura de sílabas", cats: [["Precisa", 8], ["En construcción", 13], ["Incipiente", 9]] },
+    { name: "Diferenciación de grafías", cats: [["Consistente", 8], ["Parcial", 10], ["Limitada", 12]] }
   ];
-  const met=C.filter(c=>c[1]).length;
-  S.m1=Math.max(S.m1,met);
-  $('#checks').innerHTML=C.map(c=>`<li class="${c[1]?'yes':''}"><b>${c[1]?'✓':'·'}</b>${c[0]}</li>`).join('');
-  const m=$('#meter');m.className='meter '+(met<=2?'low':met<=4?'mid':'high');
-  [...m.children].forEach((el,i)=>el.classList.toggle('on',i<met));
-  $('#nivel').textContent=(met===6?'¡Muy fuerte! Misión completada. ':met>=5?'Casi lista. ':met>=3?'Va mejorando. ':'Muy débil. ')+'Cumples '+met+' de 6 · Mejor resultado: '+S.m1+' de 6';
-  nav();
-}
+  var CONC = { name: "Conceptualización de la escritura", cats: [["Alfabético", 8], ["Silábico-Alfabético", 10], ["Silábico", 4], ["Presilábico", 8]] };
+  var CLS3 = ["c-hi", "c-mid", "c-lo"];
+  var CLS4 = ["c-hi", "c-sky", "c-sun", "c-lo"];
+  var CLSN = ["c-n1", "c-n2", "c-n3"];
 
-document.addEventListener('click',e=>{
-  const g=e.target.closest('[data-go]');
-  if(g){S.step=+g.dataset.go;view();window.scrollTo({top:0});return}
-  const a=e.target.closest('[data-act]');
-  if(!a)return;
-  const act=a.dataset.act;
-  if(act==='reset'){S.step=0;S.m1=0;S.m2={};S.m3={};S.m4={};view();window.scrollTo({top:0});return}
-  const i=+a.dataset.i,v=+a.dataset.v;
-  if(S['m'+act.slice(1)][i]===undefined){S['m'+act.slice(1)][i]=v;view()}
-});
-document.addEventListener('input',e=>{
-  if(e.target.id==='clave'||e.target.id==='apodo')upd1();
-});
-document.addEventListener('change',e=>{
-  if(e.target.id==='ver')$('#clave').type=e.target.checked?'text':'password';
-});
-view();
+  /* Comparaciones: filas = grupo, columnas = categorías del resultado. */
+  var CMP = [
+    { id: "c1", f: "habilidades", sig: true, title: "Apoyo visual y reconocimiento de consonantes",
+      reading: "Ninguna niña con asociación letra-imagen limitada consolidó el reconocimiento de consonantes; entre quienes asocian de forma pertinente, 13 de 17 sí lo hicieron.",
+      panels: [
+        { sub: "A. Asociación letra-imagen y reconocimiento de consonantes", cols: ["Consolidado", "Parcial", "Incipiente"], cls: CLS3,
+          rows: [["Asociación pertinente", [13, 4, 0]], ["Asociación parcial", [0, 5, 1]], ["Asociación limitada", [0, 0, 7]]],
+          p: "< 0,001", v: 0.784, chi: "36,84", force: "asociación fuerte" },
+        { sub: "B. Correspondencia grafema-fonema y lectura de sílabas", cols: ["Precisa", "En construcción", "Incipiente"], cls: CLS3,
+          rows: [["Correspondencia estable", [8, 1, 0]], ["En construcción", [0, 12, 0]], ["No consolidada", [0, 0, 9]]],
+          p: "< 0,001", v: 0.954, chi: "54,62", force: "asociación muy fuerte" }
+      ],
+      note: "En B, la lectura precisa de sílabas aparece solo donde la correspondencia es estable (8 de 9). Entre las 21 niñas sin correspondencia estable, ninguna lee sílabas con precisión." },
+    { id: "c2", f: "familia", sig: true, title: "Acompañamiento familiar, correspondencia letra-sonido y escritura",
+      reading: "Con acompañamiento alto ninguna niña está en nivel presilábico ni sin correspondencia consolidada. Con acompañamiento medio, bajo o sin él, 9 de 14 no han consolidado la correspondencia y 8 de 14 están en nivel presilábico.",
+      panels: [
+        { sub: "A. Acompañamiento familiar y correspondencia grafema-fonema", cols: ["Estable", "En construcción", "No consolidada"], cls: CLS3,
+          rows: [["Acompañamiento alto", [8, 8, 0]], ["Medio, bajo o sin acompañamiento", [1, 4, 9]]],
+          p: "< 0,001", v: 0.724, chi: "15,71", force: "asociación fuerte" },
+        { sub: "B. Acompañamiento familiar y conceptualización de la escritura", cols: ["Alfabético", "Silábico-Alfabético", "Silábico", "Presilábico"], cls: CLS4,
+          rows: [["Acompañamiento alto", [8, 6, 2, 0]], ["Medio, bajo o sin acompañamiento", [0, 4, 2, 8]]],
+          p: "< 0,001", v: 0.738, chi: "16,34", force: "asociación fuerte" }
+      ],
+      note: "Medio (9), bajo (3) y sin acompañamiento (2) se agrupan para proteger la privacidad y estabilizar la comparación. No se muestran por separado." },
+    { id: "c3", f: "edad", sig: false, title: "Edad (6 frente a 7 años): sin diferencia visible",
+      reading: "Las distribuciones de las niñas de 6 y de 7 años son parecidas y las diferencias son compatibles con el azar. Las dificultades del grupo no se explican por la edad.",
+      panels: [
+        { sub: "A. Edad y reconocimiento de consonantes", cols: ["Consolidado", "Parcial", "Incipiente"], cls: CLSN,
+          rows: [["7 años", [9, 7, 5]], ["6 años", [4, 2, 3]]],
+          p: "= 0,882", v: 0.126, chi: null, force: "efecto débil" },
+        { sub: "B. Edad y correspondencia grafema-fonema", cols: ["Estable", "En construcción", "No consolidada"], cls: CLSN,
+          rows: [["7 años", [6, 9, 6]], ["6 años", [3, 3, 3]]],
+          p: "= 1,000", v: 0.089, chi: "0,24", force: "efecto despreciable" }
+      ],
+      note: "Se muestra en tonos neutros porque el resultado no es significativo. Reportar un hallazgo nulo evita atribuir la brecha del grupo a la edad." }
+  ];
+  var TESTS = [
+    ["Asociación letras-imágenes y reconocimiento de consonantes", "36,84", "< 0,001", "0,784", "Significativa; asociación fuerte"],
+    ["Asociación letras-imágenes y correspondencia grafema-fonema", "27,52", "< 0,001", "0,677", "Significativa; asociación fuerte"],
+    ["Correspondencia grafema-fonema y lectura de sílabas", "54,62", "< 0,001", "0,954", "Significativa; asociación muy fuerte"],
+    ["Acompañamiento familiar (agrupado) y correspondencia grafema-fonema", "15,71", "< 0,001", "0,724", "Significativa; asociación fuerte"],
+    ["Acompañamiento familiar (agrupado) y conceptualización de la escritura", "16,34", "< 0,001", "0,738", "Significativa; asociación fuerte"],
+    ["Edad (6 y 7 años) y correspondencia grafema-fonema", "0,24", "1,000", "0,089", "No significativa; despreciable"]
+  ];
+
+  /* Tooltip */
+  var tips = [];
+  var tip = document.getElementById("tip");
+  function seg(cls, count, total, label, title, extra, compact) {
+    var i = tips.push({ t: title, l: label + " · " + count + " de " + total + " niñas (" + fmt(pct(count, total)) + ")", s: extra || "" }) - 1;
+    var share = pct(count, total);
+    var p = fmt(share);
+    var aria = title + ": " + label + ", " + count + " de " + total + " (" + p + ")" + (extra ? ". " + extra : "");
+    /* En tramos angostos se omite el texto visible; el tooltip y el aria-label conservan el dato. */
+    var inner = "";
+    if (!compact) inner = p + '<span class="n"> (' + count + ")</span>";
+    else if (share >= 25) inner = p + '<span class="n"> (' + count + ")</span>";
+    else if (share >= 14) inner = p;
+    return '<div class="seg ' + cls + '" style="flex-grow:' + count + '" tabindex="0" role="img" data-t="' + i + '" aria-label="' + esc(aria) + '"><span>' + inner + "</span></div>";
+  }
+  function showTip(el, x, y) {
+    var d = tips[+el.getAttribute("data-t")];
+    if (!d) return;
+    tip.innerHTML = "<b>" + esc(d.t) + "</b>" + esc(d.l) + (d.s ? '<span class="st">' + esc(d.s) + "</span>" : "");
+    tip.classList.add("on");
+    place(x, y, el);
+  }
+  function place(x, y, el) {
+    if (x == null) { var r = el.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top; }
+    var w = tip.offsetWidth, h = tip.offsetHeight, vw = document.documentElement.clientWidth;
+    var left = Math.min(Math.max(8, x - w / 2), vw - w - 8);
+    var top = y - h - 12; if (top < 8) top = y + 20;
+    tip.style.left = left + "px"; tip.style.top = top + "px";
+  }
+  function hideTip() { tip.classList.remove("on"); }
+  document.addEventListener("pointermove", function (e) {
+    var s = e.target.closest && e.target.closest(".seg");
+    if (s) showTip(s, e.clientX, e.clientY); else if (e.pointerType === "mouse") hideTip();
+  });
+  document.addEventListener("pointerdown", function (e) {
+    var s = e.target.closest && e.target.closest(".seg");
+    if (s) showTip(s, e.clientX, e.clientY); else hideTip();
+  });
+  document.addEventListener("focusin", function (e) { var s = e.target.closest && e.target.closest(".seg"); if (s) showTip(s); });
+  document.addEventListener("focusout", hideTip);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") hideTip(); });
+  window.addEventListener("scroll", hideTip, { passive: true });
+
+  function ticks(el) {
+    el.innerHTML = [0, 25, 50, 75, 100].map(function (t) { return '<b style="left:' + t + '%"></b><span style="left:' + t + '%">' + t + " %</span>"; }).join("");
+  }
+
+  /* KPI */
+  function renderKpis() {
+    var a7 = 21, a6 = 9, alto = 16, otros = 14, sinCons = 21, alfa = 8;
+    var media = (a7 * 7 + a6 * 6) / N;
+    function mini(parts) { return '<div class="mini" aria-hidden="true">' + parts.map(function (p) { return '<i style="width:' + p[0] + '%;background:' + p[1] + '"></i>'; }).join("") + "</div>"; }
+    var k = [
+      ["Estudiantes", String(N), "Grado primero, 6 y 7 años", ""],
+      ["Edad promedio", fmtN(media.toFixed(2)) + " años", fmt(pct(a7, N)) + " tiene 7 años y " + fmt(pct(a6, N)) + " tiene 6", mini([[pct(a7, N), "var(--n1)"], [pct(a6, N), "var(--n2)"]])],
+      ["Acompañamiento familiar alto", fmt(pct(alto, N)), alto + " niñas frente a " + otros + " (" + fmt(pct(otros, N)) + ") con acompañamiento medio, bajo o sin él", mini([[pct(alto, N), "var(--n1)"], [pct(otros, N), "var(--n2)"]])],
+      ["Correspondencia sin consolidar", fmt(pct(sinCons, N)), sinCons + " niñas en construcción o no consolidada", mini([[pct(sinCons, N), "var(--lo)"]])],
+      ["Nivel alfabético en escritura", fmt(pct(alfa, N)), alfa + " niñas representan la escritura con grafías", mini([[pct(alfa, N), "var(--hi)"]])]
+    ];
+    document.getElementById("kpis").innerHTML = k.map(function (x) {
+      return '<div class="kpi"><span class="k">' + x[0] + '</span><span class="v">' + x[1] + '</span><span class="d">' + x[2] + "</span>" + x[3] + "</div>";
+    }).join("");
+  }
+
+  /* Perfil */
+  var order = "hi";
+  function renderPerfil() {
+    var list = IND.map(function (d, i) { return { d: d, i: i }; });
+    list.sort(function (a, b) {
+      var ka = order === "hi" ? -a.d.cats[0][1] : -a.d.cats[2][1];
+      var kb = order === "hi" ? -b.d.cats[0][1] : -b.d.cats[2][1];
+      return ka - kb || a.i - b.i;
+    });
+    document.getElementById("chartA").innerHTML = list.map(function (o) {
+      var d = o.d;
+      return '<div class="row"><div class="rl">' + d.name + '</div><div class="bar">' +
+        d.cats.map(function (c, j) { return seg(CLS3[j], c[1], N, c[0], d.name); }).join("") + "</div></div>";
+    }).join("");
+    document.getElementById("chartB").innerHTML = '<div class="row"><div class="rl">' + CONC.name + '</div><div class="bar">' +
+      CONC.cats.map(function (c, j) { return seg(CLS4[j], c[1], N, c[0], CONC.name); }).join("") + "</div></div>";
+    ticks(document.getElementById("ticksA")); ticks(document.getElementById("ticksB"));
+
+    var rows = list.map(function (o) { return o.d; }).concat([CONC]);
+    document.getElementById("tblPerfil").innerHTML = "<thead><tr><th>Indicador</th><th>Nivel consolidado</th><th>Intermedio</th><th>Inicial</th></tr></thead><tbody>" +
+      rows.map(function (d) {
+        var c = d.cats.map(function (x) { return x[0] + ": " + x[1] + " (" + fmt(pct(x[1], N)) + ")"; });
+        if (d.cats.length === 4) c = [c[0], c[1] + " · " + c[2], c[3]];
+        return "<tr><td>" + d.name + "</td><td>" + c[0] + "</td><td>" + c[1] + "</td><td>" + c[2] + "</td></tr>";
+      }).join("") + "</tbody>";
+  }
+  function setOrder(o) {
+    order = o;
+    document.getElementById("ord-hi").setAttribute("aria-pressed", o === "hi");
+    document.getElementById("ord-lo").setAttribute("aria-pressed", o === "lo");
+    hideTip(); renderPerfil();
+  }
+  document.getElementById("ord-hi").addEventListener("click", function () { setOrder("hi"); });
+  document.getElementById("ord-lo").addEventListener("click", function () { setOrder("lo"); });
+
+  /* Comparaciones */
+  function renderCmp() {
+    var out = "";
+    CMP.forEach(function (c) {
+      out += '<article class="cmp' + (c.sig ? "" : " neutral") + '" data-f="' + c.f + '"><h3>' + c.title + "</h3>";
+      out += '<div class="cmp-grid">';
+      c.panels.forEach(function (p, pi) {
+        var stat = "Fisher p " + p.p + " · V de Cramér = " + fmtN(p.v.toFixed(3)) + " (" + p.force + ")";
+        var legend = '<div class="legend" aria-hidden="true" style="margin-bottom:8px">' + p.cols.map(function (n, j) {
+          return '<span><i class="sw ' + p.cls[j] + '"></i>' + n + "</span>";
+        }).join("") + "</div>";
+        out += "<div><h4 class=\"sub-h\">" + p.sub + "</h4>" + legend + '<div class="chart">';
+        p.rows.forEach(function (r) {
+          var tot = r[1].reduce(function (a, b) { return a + b; }, 0);
+          out += '<div class="row"><div class="rl">' + r[0] + "<small>n = " + tot + '</small></div><div class="bar">';
+          r[1].forEach(function (n, j) {
+            if (n > 0) out += seg(p.cls[j], n, tot, p.cols[j], r[0] + " (n = " + tot + ")", stat, true);
+          });
+          out += "</div></div>";
+        });
+        out += '</div><div class="axis"><span></span><div class="ticks" data-tk></div></div>';
+        out += '<div class="badges"><span class="badge ' + (c.sig ? "sig" : "ns") + '">Fisher p ' + p.p + '</span><span class="badge">V = ' + fmtN(p.v.toFixed(3)) + " · " + p.force + "</span></div></div>";
+      });
+      out += '</div><p class="read"><strong>En palabras sencillas.</strong> ' + c.reading + '</p><p class="cap">' + c.note + "</p></article>";
+    });
+    var box = document.getElementById("cmpList");
+    box.innerHTML = out;
+    Array.prototype.forEach.call(box.querySelectorAll("[data-tk]"), ticks);
+
+    document.getElementById("tblTests").innerHTML = "<thead><tr><th>Comparación</th><th class=\"num\">χ²</th><th class=\"num\">p (Fisher)</th><th class=\"num\">V de Cramér</th><th>Lectura</th></tr></thead><tbody>" +
+      TESTS.map(function (t) { return "<tr><td>" + t[0] + '</td><td class="num">' + t[1] + '</td><td class="num">' + t[2] + '</td><td class="num">' + t[3] + "</td><td>" + t[4] + "</td></tr>"; }).join("") + "</tbody>";
+  }
+  var cf = document.getElementById("cmpFilter");
+  cf.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var f = b.getAttribute("data-f");
+    Array.prototype.forEach.call(cf.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b); });
+    Array.prototype.forEach.call(document.querySelectorAll("#cmpList .cmp"), function (a) { a.hidden = !(f === "todas" || a.getAttribute("data-f") === f); });
+    hideTip();
+  });
+
+  /* Vistas */
+  var VIEWS = ["completa", "perfil", "comparaciones", "decisiones"];
+  function setView(v, writeHash) {
+    if (VIEWS.indexOf(v) < 0) v = "completa";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-views]"), function (s) {
+      s.hidden = s.getAttribute("data-views").split(" ").indexOf(v) < 0;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (t) { t.setAttribute("aria-pressed", t.getAttribute("data-view") === v); });
+    hideTip();
+    if (writeHash) { try { location.hash = v; } catch (e) {} }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (t) {
+    t.addEventListener("click", function () { setView(t.getAttribute("data-view"), true); });
+  });
+  window.addEventListener("hashchange", function () { setView((location.hash || "").replace("#", ""), false); });
+
+  renderKpis(); renderPerfil(); renderCmp();
+  setView((location.hash || "").replace("#", ""), false);
+})();
 </script>
-
-</body></html>
